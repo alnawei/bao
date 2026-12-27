@@ -1,457 +1,409 @@
-TG Hongbao 2.0 — Antigravity 开发实施计划
-版本：V1.0
-开发框架：Laravel 12
-PHP：8.3
-Telegram SDK：Nutgram
-数据库：MySQL 8
-缓存：Redis
-管理后台：Filament
-队列：Laravel Queue
-开发方式：分阶段、模块化、测试驱动
-1. 开发总原则
+TG Hongbao 2.0 — DEVELOPMENT
+1. 开发目标
 
-Antigravity 必须遵守以下规则：
-
-先阅读 docs 目录中的所有产品文档。
-不得擅自改变已经确认的业务规则。
-不得一次性生成整个项目。
-每个阶段完成后运行自动化测试。
-不得虚构 Composer 依赖。
-不得直接修改数据库生产数据。
-不得覆盖未经检查的有效文件。
-所有积分变化必须调用统一积分服务。
-所有红包操作必须调用统一红包服务。
-所有 Bot 共用统一业务逻辑。
-每个 Bot 必须具有独立 Token 和 Webhook Secret。
-所有敏感 Token 必须加密存储。
-不允许在普通日志中记录敏感信息。
-每个模块必须提供使用说明。
-每个阶段结束后停止并等待人工确认。
-2. 项目目录
-
-目标目录：
-
-tg-hongbao/
-
-├── app/ │ ├── Console/ │ ├── Enums/ │ ├── Exceptions/ │ ├── Filament/ │ │ ├── Resources/ │ │ ├── Pages/ │ │ └── Widgets/ │ ├── Http/ │ │ ├── Controllers/ │ │ ├── Middleware/ │ │ └── Requests/ │ ├── Jobs/ │ ├── Models/ │ ├── Notifications/ │ ├── Policies/ │ ├── Services/ │ │ ├── User/ │ │ ├── Points/ │ │ ├── Packet/ │ │ ├── Bot/ │ │ ├── Staff/ │ │ ├── Invitation/ │ │ ├── Group/ │ │ ├── Activity/ │ │ └── Statistics/ │ ├── Telegram/ │ │ ├── Bots/ │ │ │ ├── Admin/ │ │ │ ├── Service/ │ │ │ └── Group/ │ │ ├── Commands/ │ │ ├── Callbacks/ │ │ ├── Middlewares/ │ │ ├── Keyboards/ │ │ └── Handlers/ │ └── Support/ │ ├── bootstrap/ ├── config/ ├── database/ │ ├── factories/ │ ├── migrations/ │ └── seeders/ ├── docs/ │ ├── PRD.md │ ├── DATABASE.md │ ├── BOT_FLOW.md │ └── DEVELOPMENT.md ├── resources/ │ ├── lang/ │ │ └── zh_CN/ │ └── views/ ├── routes/ ├── storage/ ├── tests/ │ ├── Feature/ │ ├── Unit/ │ └── Integration/ ├── .env.example ├── composer.json └── README.md
-
-目录可以根据 Laravel 和 Nutgram 实际安装版本进行合理调整，但必须保持模块职责清晰。
-
-3. 开发阶段
-第一阶段：项目基础架构
-
-目标：建立可以运行、测试和部署的 Laravel 项目。
-
-任务：
-
-创建 Laravel 12 项目。
-配置 PHP 8.3。
-配置 MySQL 8。
-配置 Redis。
-配置 Queue。
-配置 Scheduler。
-安装兼容版本的 Filament。
-安装 Nutgram。
-建立项目目录。
-配置日志。
-配置环境变量。
-配置 PHPUnit 或 Pest。
-
-交付：
-
-可运行的 Laravel 项目。
-Composer 依赖清单。
-.env.example。
-数据库连接。
-Redis 连接。
-基础测试。
-README.md。
-
-验收：
-
-Laravel 正常启动。
-数据库正常连接。
-Redis 正常连接。
-测试命令正常执行。
-Filament 可以打开。
-
-完成后停止，等待确认。
-
-第二阶段：数据库与用户系统
-
-任务：
-
-创建 users。
-创建 user_bot_interactions。
-创建 telegram_bots。
-创建 staff。
-创建 bot_assignments。
-创建 invitation_links。
-创建 invitation_attributions。
-创建 telegram_groups。
-创建对应 Models。
-创建 Eloquent Relationships。
-创建 Enums。
-编写数据库测试。
-
-验收：
-
-Migration 可以完整执行。
-用户 Telegram ID 唯一。
-用户跨 Bot 不会重复创建。
-Bot 与工作人员关联正确。
-邀请来源可以正确建立。
-历史邀请归属不会被覆盖。
-
-完成后停止，等待确认。
-
-第三阶段：积分系统
-
-任务：
-
-PointAccount 模型。
-PointLedger 模型。
-PointService。
-积分账户初始化。
-积分增加。
-积分扣减。
-积分占用。
-积分释放。
-积分流水查询。
-账户冻结。
-幂等控制。
-并发测试。
-
-验收：
-
-不允许负积分。
-不允许直接修改积分余额。
-每次变化都有流水。
-重复请求不会重复加分。
-并发扣减不会超出余额。
-积分账户和账本可以核对。
-
-这是整个系统最重要的模块之一，必须优先完成。
-
-完成后停止，等待确认。
-
-第四阶段：红包系统
-
-任务：
-
-RedPacket 模型。
-RedPacketClaim 模型。
-PacketRefund 模型。
-PacketService。
-普通随机红包。
-固定积分红包。
-福利红包。
-红包创建。
-红包领取。
-红包结束。
-红包过期。
-积分退还。
-红包统计。
-并发领取测试。
-
-验收：
-
-红包总积分正确。
-已领取积分不会超过总积分。
-已领取份数不会超过总份数。
-同一个用户不能重复领取。
-并发领取不能超发。
-红包过期不会重复退款。
-Telegram 消息失败不会造成积分丢失。
-
-完成后停止，等待确认。
-
-第五阶段：多 Bot 核心架构
-
-任务：
-
-BotRegistry。
-Admin Bot。
-Service Bot 动态注册。
-Group Interaction Bot。
-Bot Token 加密。
-Webhook Secret 管理。
-多 Bot Webhook 路由。
-Bot 身份验证。
-Bot 启停管理。
-Bot 运行状态。
-Bot Update 幂等处理。
-Bot 故障日志。
+通过 Antigravity 分阶段完成 TG Hongbao 2.0。
 
 要求：
 
-所有 Bot 通过统一的业务 Service 操作数据库。
+严格遵循 docs 中的正式业务规则。
+不擅自增加博彩相关功能。
+不擅自改变积分结算规则。
+不允许跳过数据库设计。
+每个阶段完成后进行测试。
+未通过验收不得进入下一阶段。
+2. 建议技术栈
+模块	技术
+后端	Python 3.12+
+API	FastAPI
+Telegram	aiogram 3
+数据库	PostgreSQL 16+
+ORM	SQLAlchemy 2
+数据迁移	Alembic
+缓存	Redis
+定时任务	Celery 或可靠任务队列
+部署	Docker Compose
+日志	Python logging / structlog
+测试	pytest
 
-不能因为增加一个服务 Bot 就复制一套用户、积分或红包业务代码。
+技术选型可以根据现有仓库情况调整，但必须保持业务模块解耦。
 
-验收：
+3. 推荐项目目录
+text
+tg-hongbao-2.0/
+│
+├── docs/
+│   ├── PRD.md
+│   ├── DATABASE.md
+│   ├── BOT_FLOW.md
+│   ├── DEVELOPMENT.md
+│   ├── GIFT_ROUND_RULES.md
+│   ├── BUSINESS_RULES.md
+│   └── EXCLUDED_FEATURES.md
+│
+├── app/
+│   ├── main.py
+│   ├── config.py
+│   │
+│   ├── bots/
+│   │   ├── management/
+│   │   ├── user_service/
+│   │   └── group_interaction/
+│   │
+│   ├── core/
+│   │   ├── database.py
+│   │   ├── security.py
+│   │   ├── permissions.py
+│   │   ├── exceptions.py
+│   │   └── logging.py
+│   │
+│   ├── models/
+│   ├── schemas/
+│   ├── repositories/
+│   │
+│   ├── services/
+│   │   ├── user_service.py
+│   │   ├── point_service.py
+│   │   ├── packet_service.py
+│   │   ├── claim_service.py
+│   │   ├── round_service.py
+│   │   ├── staff_service.py
+│   │   ├── invitation_service.py
+│   │   ├── group_service.py
+│   │   └── statistics_service.py
+│   │
+│   ├── tasks/
+│   │   ├── packet_tasks.py
+│   │   ├── round_tasks.py
+│   │   └── scheduled_tasks.py
+│   │
+│   ├── api/
+│   │   ├── users.py
+│   │   ├── points.py
+│   │   ├── packets.py
+│   │   ├── groups.py
+│   │   └── staff.py
+│   │
+│   └── utils/
+│
+├── migrations/
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── concurrency/
+│   └── acceptance/
+│
+├── scripts/
+├── docker-compose.yml
+├── Dockerfile
+├── requirements.txt
+├── .env.example
+├── .gitignore
+└── README.md
 
-管理 Bot 正常工作。
-至少两个用户服务 Bot 可以同时工作。
-群互动 Bot 可以独立工作。
-所有 Bot 使用统一用户数据。
-不同 Bot 的 Token 互相隔离。
-Bot 发生故障不影响其他 Bot。
+4. 开发纪律
 
-完成后停止，等待确认。
+Antigravity 每次开发前必须：
 
-第六阶段：工作人员和邀请系统
+阅读七份文档。
+检查现有代码。
+确认修改涉及哪些模块。
+说明准备修改的文件。
+不随意重建已有模块。
+不修改已经确认的业务规则。
+完成后运行测试。
+汇报修改结果。
+
+禁止：
+
+把所有逻辑写在一个 Bot 文件里。
+在 Handler 中直接修改数据库余额。
+使用浮点数计算积分。
+将 Bot Token 写入代码。
+将所有群组配置写成全局常量。
+通过直接修改余额绕过账本。
+让多个 Bot 各自维护不同的用户积分账户。
+5. 开发阶段
+Phase 1：基础架构
 
 任务：
 
-工作人员创建。
-Telegram 身份验证。
-主要负责人分配。
-协助人员分配。
-工作人员权限控制。
-邀请链接创建。
-邀请链接绑定 Bot。
-邀请来源归属。
-首次邀请归属锁定。
-跨 Bot 用户识别。
-邀请用户红包参与统计。
-工作人员绩效统计。
+创建项目。
+配置 Python 环境。
+配置 PostgreSQL。
+配置 Redis。
+配置 Docker。
+建立日志系统。
+建立数据库迁移。
+创建基础模型。
 
 验收：
 
-每个 Bot 同时只有一个主要负责人。
-可以配置多个协助人员。
-工作人员只能查看授权 Bot。
-邀请链接能够正确识别工作人员。
-用户首次有效邀请来源不可覆盖。
-群红包参与可以关联原始邀请工作人员。
-工作人员统计可以按周期查询。
-
-完成后停止，等待确认。
-
-第七阶段：三个 Bot 的交互功能
+项目正常启动。
+数据库连接正常。
+迁移正常。
+日志正常。
+Docker 可以正常运行。
+Phase 2：Bot 管理架构
 
 任务：
 
-Admin Bot
-管理员验证。
-Bot 管理菜单。
-新增 Bot。
-Bot Token 验证。
-工作人员管理。
-Bot 分配。
-运营统计。
-奖励审批。
-User Service Bot
-/start。
-用户自动识别。
-个人中心。
-积分查询。
-积分流水。
-红包记录。
-邀请入口。
-帮助中心。
-Group Interaction Bot
-群组自动识别。
+管理 Bot 接入。
+用户服务 Bot 接入。
+群互动 Bot 动态注册。
+Bot Token 加密。
+Bot 运行状态管理。
 群组绑定。
+群组解绑。
+Bot 停用。
+
+验收：
+
+一个管理 Bot 正常运行。
+一个用户服务 Bot 正常运行。
+可以动态增加多个群互动 Bot。
+一个群只能绑定一个有效互动 Bot。
+多个 Bot 可以同时工作。
+Phase 3：用户及积分系统
+
+任务：
+
+Telegram 用户自动识别。
+用户统一账户。
+积分账户。
+积分流水。
+管理员积分发放。
+用户冻结。
+用户解冻。
+冻结积分管理。
+
+验收：
+
+同一用户跨 Bot 使用同一账户。
+支持两位小数。
+余额不能为负数。
+所有积分操作有流水。
+重复请求不能重复扣分。
+Phase 4：群组及红包系统
+
+任务：
+
+群组配置。
+群组权限。
+普通红包创建。
+福利红包创建。
 红包发布。
 红包领取。
-红包进度。
-群组公告。
-群组权限检查。
+红包记录。
+领取记录脱敏。
+红包有效期。
+发布失败退款。
 
 验收：
 
-三个 Bot 的业务流程都能够真实运行。
-
-完成后停止，等待确认。
-
-第八阶段：Filament 管理后台
+群组独立设置金额范围。
+默认有效期 10 分钟。
+普通用户创建红包使用整数积分。
+用户余额不足不能创建。
+发布失败能够退款。
+并发领取不会重复领取。
+Phase 5：最佳领取者及礼包轮次
 
 任务：
 
-管理员登录。
-仪表盘。
-用户管理。
-积分管理。
-红包管理。
-Bot 管理。
+礼包轮次管理。
+领取积分冻结。
+最佳领取者候选计算。
+最高领取积分判定。
+同分处理。
+最佳领取者锁定。
+停止原礼包领取。
+已领取积分解冻。
+剩余积分退款。
+下一轮礼包确认。
+下一轮积分扣除。
+超时退款。
+
+验收：
+
+最佳候选结果正确。
+同分按规则处理。
+锁定后无法继续领取。
+成功后冻结积分正确解冻。
+超时后用户积分正确退回。
+下一轮需要本人确认。
+下一轮不能重复创建。
+每轮计时独立。
+Phase 6：工作人员及邀请系统
+
+任务：
+
 工作人员管理。
-邀请管理。
-群组管理。
-奖励管理。
-活动管理。
-权限管理。
-操作日志。
-系统设置。
-
-要求：
-
-中文界面。
-表格支持搜索。
-支持分页。
-支持条件筛选。
-重要操作二次确认。
-权限按角色隔离。
-积分修改必须填写原因。
-敏感 Token 不允许明文展示。
-
-完成后停止，等待确认。
-
-第九阶段：统计与运营
-
-任务：
-
-新增用户统计。
-活跃用户统计。
-邀请来源统计。
-Bot 运营统计。
-群组统计。
-红包统计。
-积分统计。
+负责人分配。
+协助人员。
+Bot 专属邀请链接。
+邀请归属。
+邀请统计。
 工作人员绩效统计。
-奖励人工审核。
-统计数据导出。
-
-所有统计应能够追溯原始业务记录。
-
-完成后停止，等待确认。
-
-第十阶段：安全、测试和部署
-
-任务：
-
-全面运行自动化测试。
-积分并发测试。
-红包并发测试。
-多 Bot 隔离测试。
-Webhook 安全测试。
-工作人员权限测试。
-邀请归属测试。
-数据备份测试。
-队列失败恢复测试。
-日志脱敏检查。
-Nginx 配置。
-HTTPS 配置。
-Supervisor 或 Systemd 进程管理。
-正式环境部署。
 
 验收：
 
-关键业务测试全部通过。
-不存在已知积分账本不一致问题。
-多 Bot 可以同时运行。
-失败任务可以追踪和恢复。
-数据库备份可以恢复。
-敏感凭证没有泄露。
+一个 Bot 只有一个主要负责人。
+可以有多个协助人员。
+每个人的邀请链接互相独立。
+邀请首次归属永久锁定。
+不同群组数据隔离。
+Phase 7：管理功能及运营统计
 
-完成后交付部署说明和测试报告。
+任务：
 
-4. 核心自动化测试要求
-用户测试
-首次用户自动创建。
-重复用户不重复创建。
-不同 Bot 识别同一用户。
-用户资料更新。
+用户管理后台。
+Bot 管理后台。
+群组配置后台。
+福利红包。
+定时发布。
+统计报表。
+操作审计。
+异常告警。
+
+验收：
+
+管理员能管理所有 Bot。
+工作人员只能管理授权范围。
+群组配置修改有记录。
+定时任务能够恢复。
+统计数据与数据库账本一致。
+Phase 8：测试及上线
+
+任务：
+
+功能测试。
+并发测试。
+权限测试。
+数据一致性测试。
+异常恢复测试。
+部署测试。
+备份恢复测试。
+
+验收：
+
+所有核心用例通过。
+无重复扣分。
+无重复退款。
+无重复领取。
+无跨群组数据泄露。
+无越权操作。
+数据库可以恢复。
+6. API 设计
+
+建议统一内部服务接口。
+
+用户
+
+GET /api/v1/users/me
+
+GET /api/v1/users/me/points
+
+GET /api/v1/users/me/transactions
+
+GET /api/v1/users/me/packets
+
+Bot
+
+GET /api/v1/bots
+
+POST /api/v1/bots
+
+PATCH /api/v1/bots/{id}
+
+DELETE /api/v1/bots/{id}
+
+群组
+
+GET /api/v1/groups
+
+POST /api/v1/groups
+
+GET /api/v1/groups/{id}/config
+
+PATCH /api/v1/groups/{id}/config
+
+红包
+
+POST /api/v1/packets
+
+GET /api/v1/packets/{id}
+
+POST /api/v1/packets/{id}/claims
+
+GET /api/v1/packets/{id}/claims
+
+礼包轮次
+
+GET /api/v1/rounds/{id}
+
+GET /api/v1/rounds/{id}/best-candidate
+
+POST /api/v1/rounds/{id}/next-round/confirm
+
+POST /api/v1/rounds/{id}/next-round/decline
+
+工作人员
+
+GET /api/v1/staff
+
+POST /api/v1/staff
+
+GET /api/v1/staff/{id}/statistics
+
+邀请
+
+GET /api/v1/invitations
+
+GET /api/v1/invitations/statistics
+
+所有 API 必须验证身份、权限及幂等键。
+
+7. 测试要求
 积分测试
-积分增加。
-积分扣减。
-积分占用。
-积分释放。
-重复请求。
-并发扣减。
-账户冻结。
+两位小数。
+积分不足。
+重复扣分。
+重复退款。
+冻结及解冻。
+并发扣分。
 红包测试
-创建普通红包。
-创建固定红包。
-领取红包。
+正常创建。
+余额不足。
+超出金额范围。
+份数超限。
 重复领取。
-并发领取。
 红包过期。
-红包退款。
-Telegram 消息发布失败。
-邀请测试
-有效邀请链接。
-无效邀请链接。
-用户首次归属。
-多 Bot 重复进入。
-更换服务 Bot。
-已有邀请来源不可覆盖。
-群红包参与关联邀请工作人员。
-Bot 测试
-Bot Token 验证。
-Webhook 验证。
-多 Bot 并发 Update。
-Bot 停用。
-Bot 恢复。
-不同 Bot 权限隔离。
-工作人员测试
-主要负责人分配。
-协助人员分配。
-工作人员停用。
-负责人转移。
-绩效统计。
-奖励审批权限。
-5. Antigravity 每阶段工作汇报格式
+Telegram 发布失败。
+礼包测试
+最高积分判定。
+同分判定。
+提前锁定。
+锁定后停止领取。
+成功解冻。
+超时退款。
+下一轮自愿确认。
+下一轮创建失败。
+重复执行结算。
+权限测试
+普通用户不能访问管理菜单。
+工作人员不能修改未授权群组。
+协助人员权限受限。
+冻结用户不能参与活动。
+非授权 Bot 不能调用对应群组业务。
+8. 开发交付要求
 
-每个阶段结束后必须输出：
+每个 Phase 必须提交：
 
-1. 完成情况
-已完成模块。
-未完成模块。
-遗留问题。
-2. 文件变更
+已完成文件清单。
+数据库变化。
+功能实现说明。
+测试结果。
+未解决问题。
+下一阶段计划。
 
-列出新增、修改和删除的所有文件。
-
-3. 数据库变更
-
-列出 Migration 和字段变更。
-
-4. 测试结果
-测试总数。
-通过数量。
-失败数量。
-未覆盖项目。
-5. 运行方式
-
-提供真实可执行的命令。
-
-6. 风险
-
-说明当前发现的问题。
-
-7. 下一阶段
-
-只提出下一阶段任务，不自动开始。
-
-6. Antigravity 首次启动指令
-
-开始开发之前，先读取：
-
-docs/PRD.md
-docs/DATABASE.md
-docs/BOT_FLOW.md
-docs/DEVELOPMENT.md
-
-理解整个项目架构。
-
-不要立即生成全部业务代码。
-
-先检查项目目录、PHP 版本、Composer、MySQL、Redis 和当前 Laravel 环境。
-
-如果项目不存在，准备创建 Laravel 12 项目。
-
-如果项目已经存在，先分析现有代码，不得直接覆盖。
-
-然后只执行第一阶段：
-
-项目基础架构。
-
-完成后运行测试，输出工作汇报并停止，等待人工确认。
-
-禁止跳过阶段。
-
-禁止擅自修改产品需求。
-
-禁止实现本项目明确排除的博彩、现金下注、赔付和充值提现业务。
+不得以代码生成完成代替测试通过。
